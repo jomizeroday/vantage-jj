@@ -21,7 +21,13 @@ DEPLOY = Path(__file__).resolve().parents[2] / "deploy"
 
 # The setup.sh bundle's file and the standalone (Portainer, Dockge) one.
 @pytest.fixture(
-    scope="module", params=["docker-compose.yml", "compose.standalone.yml", "compose.lite.yml"]
+    scope="module",
+    params=[
+        "docker-compose.yml",
+        "compose.standalone.yml",
+        "compose.lite.yml",
+        "compose.dockge.yml",
+    ],
 )
 def compose(request: pytest.FixtureRequest) -> dict[str, Any]:
     with (DEPLOY / request.param).open(encoding="utf-8") as f:

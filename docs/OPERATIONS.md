@@ -163,6 +163,10 @@ Back up first (the backup command below works the same). Then replace the compos
 
 `init` never replaces `prometheus.yml`. If a release's notes say the Prometheus config changed, stop the stack, delete the `prometheus-config` volume (it holds nothing else) and start again. When a release changes the compose network, take the stack down and up again, as for the setup.sh install.
 
+### Building from your own fork
+
+[`deploy/compose.dockge.yml`](../deploy/compose.dockge.yml) is the standalone stack with the images built from a fork's `main` branch, so integrations you added are included. Paste it into Dockge and set `VANTAGE_REPO=https://github.com/<you>/vantage.git` (and `VANTAGE_TLS_NAMES`) in the env box. The first deploy builds the images and takes several minutes. Volumes are the standalone file's, so keeping the stack name keeps your data. To upgrade, push to the fork's `main`, then Update the stack (command line: `docker compose up -d --build`). Back up first.
+
 ## Bring your own Prometheus
 
 If you already run Prometheus, the lite install leaves the bundled one out: your Prometheus scrapes Vantage and stores the history, and Vantage queries it. The lite compose file is the standalone stack (above) without the Prometheus service and its volumes, so the setup code, key backup, volumes and upgrades work as described there (upgrade with the new release's `compose-lite.yml`). It is attached to every release as `compose-lite.yml`.
