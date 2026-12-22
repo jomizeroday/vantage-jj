@@ -167,6 +167,8 @@ Back up first (the backup command below works the same). Then replace the compos
 
 [`deploy/compose.dockge.yml`](../deploy/compose.dockge.yml) is the standalone stack with the images built from a fork's `main` branch, so integrations you added are included. Paste it into Dockge and set `VANTAGE_REPO=https://github.com/<you>/vantage.git` (and `VANTAGE_TLS_NAMES`) in the env box. The first deploy builds the images and takes several minutes. Volumes are the standalone file's, so keeping the stack name keeps your data. To upgrade, push to the fork's `main`, then Update the stack (command line: `docker compose up -d --build`). Back up first.
 
+If Dockge's deploy fails to build (for example with a message about `buildx`), run `docker compose up -d --build` in a shell on the host, in the stack's folder (`/opt/stacks/<stack>`). A fork build shows its version as `dev`. Once your fork has added database migrations, going back to the released images needs a restore from a backup.
+
 ## Bring your own Prometheus
 
 If you already run Prometheus, the lite install leaves the bundled one out: your Prometheus scrapes Vantage and stores the history, and Vantage queries it. The lite compose file is the standalone stack (above) without the Prometheus service and its volumes, so the setup code, key backup, volumes and upgrades work as described there (upgrade with the new release's `compose-lite.yml`). It is attached to every release as `compose-lite.yml`.
