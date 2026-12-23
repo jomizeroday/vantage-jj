@@ -4,6 +4,7 @@ export const TYPE_HINTS: Readonly<Record<string, string>> = {
   ping_check: "Is a host answering ping? Round trip and loss.",
   http_check: "Is a web page or API answering? Status code and response time.",
   linux_host: "CPU, memory, disks and network of a Linux machine running node_exporter.",
+  windows_host: "CPU, memory, disks and network of a Windows PC running windows_exporter.",
   smart_exporter: "Disk health (SMART) from smartctl_exporter.",
   snmp_device: "Any SNMP device: uptime and interface traffic.",
   mikrotik_swos: "MikroTik switch running SwOS, over SNMP: ports and traffic.",

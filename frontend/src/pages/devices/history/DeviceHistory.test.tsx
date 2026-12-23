@@ -118,6 +118,7 @@ describe("history queries", () => {
       "snmp_device",
       "mikrotik_swos",
       "linux_host",
+      "windows_host",
       "proxmox",
       "ping_check",
       "http_check",

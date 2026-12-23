@@ -145,7 +145,7 @@ Press **Disable** next to it on the Devices page, or untick **Enabled** in its e
 
 A device that failed a check but isn't down yet stays UP with its error in amber in the **Last error** column. Sites with a down or failing device are listed first, and the header counts them ("3 devices · 1 down · 1 failing").
 
-Devices that Prometheus scrapes directly (Linux hosts, pfSense, SMART, cloudflared) take their state from Prometheus' scrape; their **Last success** says "scraped by Prometheus".
+Devices that Prometheus scrapes directly (Linux hosts, Windows hosts, pfSense, SMART, cloudflared) take their state from Prometheus' scrape; their **Last success** says "scraped by Prometheus".
 
 ### Where do I see everything about one device?
 
@@ -415,7 +415,7 @@ Live updates are paused; the page still works and reconnects by itself. Behind a
 The values shown are old, or none arrived. Common causes:
 
 - The device isn't answering (it will turn DOWN soon).
-- For Linux hosts, pfSense, SMART and cloudflared: Prometheus can't scrape the exporter. A new device is picked up within about a minute; an empty card says "No data yet. Prometheus may not have scraped this device."
+- For Linux hosts, Windows hosts, pfSense, SMART and cloudflared: Prometheus can't scrape the exporter. A new device is picked up within about a minute; an empty card says "No data yet. Prometheus may not have scraped this device."
 - Prometheus itself is down. The health status in the top bar (Healthy / Warning / Critical) then shows it with the cause; click it for details.
 
 ### Nothing on the map is live

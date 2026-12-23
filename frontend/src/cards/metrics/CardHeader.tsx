@@ -27,6 +27,7 @@ const DEVICE_TYPES: Readonly<Record<string, { label: string; icon: Icon }>> = {
   ping_check: { label: "Ping", icon: "pulse" },
   http_check: { label: "HTTP check", icon: "globe" },
   linux_host: { label: "Linux host", icon: "server" },
+  windows_host: { label: "Windows host", icon: "server" },
   proxmox: { label: "Proxmox VE", icon: "server" },
   smart_exporter: { label: "SMART", icon: "disk" },
   cloudflare: { label: "Cloudflare", icon: "cloud" },

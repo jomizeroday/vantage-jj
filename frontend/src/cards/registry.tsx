@@ -26,6 +26,7 @@ import { SnmpOverviewCard } from "./snmp-overview/SnmpOverviewCard";
 import { SnmpPortsCard } from "./snmp-ports/SnmpPortsCard";
 import { SmartDisksCard } from "./smart-disks/SmartDisksCard";
 import { SwitchPanelCard } from "./switch-panel/SwitchPanelCard";
+import { WindowsHostCard } from "./windows-host/WindowsHostCard";
 
 /** What every card receives. Cards fetch their data only through the typed API client. */
 export interface CardProps {
@@ -77,6 +78,7 @@ const CARD_COMPONENTS: Readonly<Record<string, ComponentType<CardProps>>> = {
   "snmp-overview": SnmpOverviewCard,
   "snmp-ports": SnmpPortsCard,
   "switch-panel": SwitchPanelCard,
+  "windows-host": WindowsHostCard,
 };
 
 /** Settings editors of the device cards that have settings, by `card_type`. */
@@ -119,6 +121,7 @@ const FULL_SIZES: Readonly<Record<string, [number, number]>> = {
   "snmp-overview": [3, 4],
   "snmp-ports": [4, 4],
   "switch-panel": [6, 5],
+  "windows-host": [4, 4],
 };
 const DEFAULT_FULL_SIZE: [number, number] = [3, 2];
 

@@ -34,7 +34,7 @@ _POLLED = [
     "http_check",
     "ping_check",
 ]
-_SCRAPED = ["pfsense", "linux_host", "smart_exporter", "cloudflared"]
+_SCRAPED = ["pfsense", "linux_host", "windows_host", "smart_exporter", "cloudflared"]
 
 
 def _down(type_id: str, scrape_only: bool) -> RuleTemplate:
@@ -77,6 +77,19 @@ TEMPLATES: list[RuleTemplate] = [
             '100 * (1 - node_filesystem_avail_bytes{vantage_integration="linux_host",'
             'fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes'
             '{vantage_integration="linux_host",fstype!~"tmpfs|overlay|squashfs"}) > 85'
+        ),
+        for_seconds=600,
+        severity="warning",
+    ),
+    RuleTemplate(
+        id="disk-full-windows-host",
+        name="windows_host: disk above 85%",
+        description="A drive is more than 85% full.",
+        integration_types=["windows_host"],
+        expr=(
+            '100 * (1 - windows_logical_disk_free_bytes{vantage_integration="windows_host",'
+            'volume!~"HarddiskVolume.*"} / windows_logical_disk_size_bytes'
+            '{vantage_integration="windows_host",volume!~"HarddiskVolume.*"}) > 85'
         ),
         for_seconds=600,
         severity="warning",
