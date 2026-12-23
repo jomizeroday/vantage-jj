@@ -72,6 +72,7 @@ const pct = (key: string, title: string, build: HistoryChartDef["build"], split?
 // Real interfaces only, as the Throughput card's port lists leave out the virtual ones.
 const PFSENSE_IF = 'interface!~"lo.*|pflog.*|pfsync.*|enc.*"';
 const NODE_NIC = 'device!~"lo|veth.*|docker.*|br-.*|virbr.*"';
+const WINDOWS_DISK = 'volume!~"HarddiskVolume.*"';
 const NODE_FS = 'fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs|fuse.*"';
 
 const matchIface = (label: string, base: string, iface?: string) =>
@@ -164,6 +165,38 @@ const BY_TYPE: Record<string, () => HistoryChartDef[]> = {
         inOut(
           `node_network_receive_bytes_total${sel(NODE_NIC)}`,
           `node_network_transmit_bytes_total${sel(NODE_NIC)}`,
+          rateRange(w),
+        ),
+    },
+  ],
+  windows_host: () => [
+    pct(
+      "cpu",
+      "CPU",
+      (sel, w) =>
+        `100 * (1 - avg(rate(windows_cpu_time_seconds_total${sel('mode="idle"')}[${rateRange(w)}])))`,
+    ),
+    pct(
+      "mem",
+      "Memory",
+      (sel) =>
+        `100 * (1 - windows_memory_available_bytes${sel()} / windows_memory_physical_total_bytes${sel()})`,
+    ),
+    pct(
+      "disk",
+      "Disk used (fullest drive)",
+      (sel) =>
+        `max(100 * (1 - windows_logical_disk_free_bytes${sel(WINDOWS_DISK)} / windows_logical_disk_size_bytes${sel(WINDOWS_DISK)}))`,
+    ),
+    {
+      key: "net",
+      title: "Network",
+      format: "rate",
+      split: IN_OUT,
+      build: (sel, w) =>
+        inOut(
+          `windows_net_bytes_received_total${sel()}`,
+          `windows_net_bytes_sent_total${sel()}`,
           rateRange(w),
         ),
     },

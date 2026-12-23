@@ -23,6 +23,7 @@ from app.integrations.builtin.ping_check import PingCheck
 from app.integrations.builtin.proxmox import Proxmox
 from app.integrations.builtin.smart_exporter import SmartExporter
 from app.integrations.builtin.snmp_device import SnmpDevice
+from app.integrations.builtin.windows_host import WindowsHost
 from app.integrations.schema import config_json_schema
 
 # Built-in integrations, one per line, sorted by type_id.
@@ -39,6 +40,7 @@ BUILTIN_INTEGRATIONS: tuple[type[Integration], ...] = (
     Proxmox,  # proxmox
     SmartExporter,  # smart_exporter
     SnmpDevice,  # snmp_device
+    WindowsHost,  # windows_host
 )
 
 # Lowercase slug that can sit inside a Prometheus metric name: vantage_<type_id>_<metric>.

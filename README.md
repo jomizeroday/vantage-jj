@@ -243,6 +243,7 @@ You don't need SNMP, API tokens or exporters to begin. Add your devices by IP as
 | Integration | Collects via | What you see |
 |---|---|---|
 | Linux host | node_exporter | CPU, memory, disks, network for any Linux server or NAS |
+| Windows host | windows_exporter | CPU, memory, drives, network for Windows PCs and servers |
 | SMART add-on | smartctl_exporter | Disk health and temperatures |
 | Proxmox VE | API (read-only token) | Nodes, VMs, containers, storage, guest tags |
 | pfSense | Telegraf | Interfaces, gateways, firewall states, resources |
