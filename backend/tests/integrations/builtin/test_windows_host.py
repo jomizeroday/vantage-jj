@@ -1,16 +1,22 @@
-"""Windows host via windows_exporter: schema, scrape target and connection test."""
+"""Windows host via windows_exporter: schema, connection test, API and /sd/targets."""
 
+from collections.abc import Iterator
 from typing import Any
 
 import httpcore
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
+from sqlalchemy import Engine
 
 from app.collectors.scheduler import polls
+from app.core import install
+from app.core.prometheus_auth import PrometheusToken
 from app.integrations.base import TestResult
 from app.integrations.builtin.windows_host import WindowsHost, WindowsHostConfig
 from app.integrations.builtin.windows_host.integration import describe_windows_exporter
-from tests.integrations.netfake import FakeNetwork, http_response, make_ctx
+from tests.integrations.netfake import FakeNetwork, fake_guards, http_response, make_ctx
+from tests.test_auth import do_setup, make_client
 
 PAGE = """windows_exporter_build_info{version="0.32.2"} 1
 windows_os_hostname{hostname="pc-example"} 1
@@ -21,6 +27,7 @@ windows_net_bytes_received_total{nic="Example NIC"} 5
 windows_system_boot_time_timestamp 1.7e+09
 """
 ADDRESS = ("10.0.0.20", 9182)
+PROM_TOKEN = "example-prometheus-token-0123456789abcdef"
 
 
 async def run_test(**config: Any) -> TestResult:
@@ -69,3 +76,50 @@ async def test_connection_refused_by_guard(fake_net: FakeNetwork) -> None:
     result = await run_test(host="metadata.example.internal")
     assert not result.ok and result.hint is None
     assert fake_net.connects == []
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "expected"),
+    [(404, b"nope", "answered HTTP 404"), (200, b"<html></html>", "not with windows_exporter")],
+)
+async def test_connection_wrong_answer(
+    fake_net: FakeNetwork, status: int, body: bytes, expected: str
+) -> None:
+    fake_net.serve(*ADDRESS, http_response(status, body))
+    result = await run_test()
+    assert not result.ok and expected in result.message and result.hint is None
+
+
+@pytest.fixture
+def admin(engine: Engine, db_url: str, fake_net: FakeNetwork) -> Iterator[TestClient]:
+    with make_client(db_url, net_guard_factory=fake_guards) as client:
+        client.app.state.prometheus_token = PrometheusToken(PROM_TOKEN)  # type: ignore[attr-defined]
+        me = do_setup(client)
+        client.headers["X-CSRF-Token"] = me["csrf_token"]
+        yield client
+
+
+def test_api_to_service_discovery(admin: TestClient) -> None:
+    def create(name: str, host: str) -> Any:
+        body = {"type_id": "windows_host", "name": name, "config": {"host": host}}
+        return admin.post("/api/v1/instances", json=body)
+
+    assert create("sneaky", "metadata.example.internal").status_code == 422
+    created = create("pc-example", "node.example.internal")
+    assert created.status_code == 201, created.text
+
+    r = admin.get("/sd/targets", headers={"Authorization": f"Bearer {PROM_TOKEN}"})
+    assert r.json() == [
+        {
+            "targets": ["node.example.internal:9182"],
+            "labels": {
+                "__metrics_path__": "/metrics",
+                "__scheme__": "http",
+                "vantage_instance_id": created.json()["id"],
+                "vantage_instance": "pc-example",
+                "vantage_integration": "windows_host",
+                "vantage_site": "",
+                "vantage_install": install.current_id(),
+            },
+        }
+    ]

@@ -73,6 +73,7 @@ const pct = (key: string, title: string, build: HistoryChartDef["build"], split?
 const PFSENSE_IF = 'interface!~"lo.*|pflog.*|pfsync.*|enc.*"';
 const NODE_NIC = 'device!~"lo|veth.*|docker.*|br-.*|virbr.*"';
 const WINDOWS_DISK = 'volume!~"HarddiskVolume.*"';
+const WINDOWS_NIC = 'nic!~".*(Virtual|vEthernet|isatap|Teredo|Loopback).*"';
 const NODE_FS = 'fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs|fuse.*"';
 
 const matchIface = (label: string, base: string, iface?: string) =>
@@ -195,8 +196,8 @@ const BY_TYPE: Record<string, () => HistoryChartDef[]> = {
       split: IN_OUT,
       build: (sel, w) =>
         inOut(
-          `windows_net_bytes_received_total${sel()}`,
-          `windows_net_bytes_sent_total${sel()}`,
+          `windows_net_bytes_received_total${sel(WINDOWS_NIC)}`,
+          `windows_net_bytes_sent_total${sel(WINDOWS_NIC)}`,
           rateRange(w),
         ),
     },
